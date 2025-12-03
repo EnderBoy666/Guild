@@ -7,6 +7,25 @@
   <version>1.2.1</version>
   <description>一个功能完整的我的世界工会插件</description>
   <build>
+    <pluginManagement>
+      <plugins>
+        <plugin>
+          <artifactId>maven-dependency-plugin</artifactId>
+          <version>3.6.1</version>
+          <configuration>
+            <transitive>true</transitive>
+            <failOnMissingClassifierArtifact>false</failOnMissingClassifierArtifact>
+          </configuration>
+        </plugin>
+        <plugin>
+          <artifactId>maven-resources-plugin</artifactId>
+          <version>3.3.1</version>
+          <configuration>
+            <encoding>UTF-8</encoding>
+          </configuration>
+        </plugin>
+      </plugins>
+    </pluginManagement>
     <plugins>
       <plugin>
         <artifactId>maven-compiler-plugin</artifactId>
@@ -55,6 +74,10 @@
   </build>
   <repositories>
     <repository>
+      <id>central</id>
+      <url>https://repo.maven.apache.org/maven2/</url>
+    </repository>
+    <repository>
       <id>spigot-repo</id>
       <url>https://hub.spigotmc.org/nexus/content/repositories/snapshots/</url>
     </repository>
@@ -63,6 +86,10 @@
       <url>https://oss.sonatype.org/content/groups/public/</url>
     </repository>
     <repository>
+      <releases />
+      <snapshots>
+        <enabled>false</enabled>
+      </snapshots>
       <id>placeholderapi</id>
       <url>https://repo.extendedclip.com/content/repositories/placeholderapi/</url>
     </repository>
@@ -75,14 +102,15 @@
     <dependency>
       <groupId>org.spigotmc</groupId>
       <artifactId>spigot-api</artifactId>
-      <version>1.21-R0.1-SNAPSHOT</version>
+      <version>1.21.8-R0.1-SNAPSHOT</version>
       <scope>provided</scope>
     </dependency>
     <dependency>
-      <groupId>me.clip</groupId>
-      <artifactId>placeholderapi</artifactId>
-      <version>2.11.5</version>
+      <groupId>com.github.PlaceholderAPI</groupId>
+      <artifactId>PlaceholderAPI</artifactId>
+      <version>2.11.4</version>
       <scope>provided</scope>
+      <optional>true</optional>
     </dependency>
     <dependency>
       <groupId>com.github.MilkBowl</groupId>
@@ -100,8 +128,13 @@
   <properties>
     <spigot.version>1.21.8-R0.1-SNAPSHOT</spigot.version>
     <maven.compiler.target>17</maven.compiler.target>
+    <maven.wagon.http.connectionTimeout>60000</maven.wagon.http.connectionTimeout>
     <maven.compiler.source>17</maven.compiler.source>
+    <maven.wagon.http.ssl.insecure>true</maven.wagon.http.ssl.insecure>
     <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    <maven.wagon.http.ssl.ignore.validity.dates>true</maven.wagon.http.ssl.ignore.validity.dates>
     <folia.version>1.21.8-R0.1-SNAPSHOT</folia.version>
+    <maven.wagon.http.readTimeout>60000</maven.wagon.http.readTimeout>
+    <maven.wagon.http.ssl.allowall>true</maven.wagon.http.ssl.allowall>
   </properties>
 </project>

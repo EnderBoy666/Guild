@@ -3,8 +3,10 @@ package com.guild.listeners;
 import com.guild.GuildPlugin;
 import com.guild.core.gui.GUIManager;
 import org.bukkit.Bukkit;
+import org.bukkit.entity.Player;
 import org.bukkit.event.EventHandler;
 import org.bukkit.event.Listener;
+import org.bukkit.event.entity.EntityDamageByEntityEvent;
 import org.bukkit.event.player.PlayerJoinEvent;
 import org.bukkit.event.player.PlayerQuitEvent;
 import org.bukkit.event.player.AsyncPlayerChatEvent;
@@ -91,5 +93,43 @@ public class PlayerListener implements Listener {
                 }
             });
         }
+    }
+    
+    /**
+     * 处理玩家之间的伤害事件，实现同一公会成员间禁止PVP
+     */
+    @EventHandler
+    public void onEntityDamageByEntity(EntityDamageByEntityEvent event) {
+        // 检查PVP配置是否启用
+        boolean sameGuildProtection = plugin.getConfigManager().getMainConfig().getBoolean("pvp.same-guild-protection", true);
+        if (!sameGuildProtection) {
+            return;
+        }
+        
+        // 检查攻击者和受害者是否都是玩家
+        if (!(event.getDamager() instanceof Player attacker) || !(event.getEntity() instanceof Player victim)) {
+            return;
+        }
+        
+        // 检查攻击者和受害者是否是同一个人
+        if (attacker.getUniqueId().equals(victim.getUniqueId())) {
+            return;
+        }
+        
+        // 异步检查攻击者和受害者的公会
+        plugin.getGuildService().getPlayerGuildAsync(attacker.getUniqueId()).thenAccept(attackerGuild -> {
+            plugin.getGuildService().getPlayerGuildAsync(victim.getUniqueId()).thenAccept(victimGuild -> {
+                // 确保在主线程中执行
+                CompatibleScheduler.runTask(plugin, () -> {
+                    // 检查两个玩家是否属于同一个公会
+                    if (attackerGuild != null && victimGuild != null && attackerGuild.getId() == victimGuild.getId()) {
+                        // 取消伤害事件
+                        event.setCancelled(true);
+                        // 发送消息给攻击者
+                        attacker.sendMessage(plugin.getConfigManager().getMessagesConfig().getString("pvp.same-guild", "&c您不能攻击同一公会的成员！"));
+                    }
+                });
+            });
+        });
     }
 }

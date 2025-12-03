@@ -122,3 +122,10 @@ logging:
   max-file-size: 10
   # 保留的日志文件数量
   max-files: 5
+
+# PVP配置
+pvp:
+  # 是否启用同一公会成员间禁止PVP
+  same-guild-protection: true
+  # 是否启用盟友间禁止PVP
+  ally-protection: false
