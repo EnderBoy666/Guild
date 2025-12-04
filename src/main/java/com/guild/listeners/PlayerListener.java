@@ -116,20 +116,21 @@ public class PlayerListener implements Listener {
             return;
         }
         
-        // 异步检查攻击者和受害者的公会
-        plugin.getGuildService().getPlayerGuildAsync(attacker.getUniqueId()).thenAccept(attackerGuild -> {
-            plugin.getGuildService().getPlayerGuildAsync(victim.getUniqueId()).thenAccept(victimGuild -> {
-                // 确保在主线程中执行
-                CompatibleScheduler.runTask(plugin, () -> {
-                    // 检查两个玩家是否属于同一个公会
-                    if (attackerGuild != null && victimGuild != null && attackerGuild.getId() == victimGuild.getId()) {
-                        // 取消伤害事件
-                        event.setCancelled(true);
-                        // 发送消息给攻击者
-                        attacker.sendMessage(plugin.getConfigManager().getMessagesConfig().getString("pvp.same-guild", "&c您不能攻击同一公会的成员！"));
-                    }
-                });
-            });
-        });
+        // 为了确保能够在事件处理期间及时取消伤害，使用同步方法获取玩家工会
+        try {
+            com.guild.models.Guild attackerGuild = plugin.getGuildService().getPlayerGuild(attacker.getUniqueId());
+            com.guild.models.Guild victimGuild = plugin.getGuildService().getPlayerGuild(victim.getUniqueId());
+
+            // 检查两个玩家是否属于同一个公会
+            if (attackerGuild != null && victimGuild != null && attackerGuild.getId() == victimGuild.getId()) {
+                // 取消伤害事件并发送上色后的提示给攻击者
+                event.setCancelled(true);
+                String message = plugin.getConfigManager().getMessagesConfig().getString("pvp.same-guild", "&c您不能攻击同一公会的成员！");
+                attacker.sendMessage(com.guild.core.utils.ColorUtils.colorize(message));
+            }
+        } catch (Exception e) {
+            // 同步调用可能抛出异常（例如数据库错误），记录以便排查，但不要干扰事件流程
+            plugin.getLogger().severe("检查公会时发生错误: " + e.getMessage());
+        }
     }
 }
